@@ -1,0 +1,40 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 852 >>
+stream
+BT /F1 16 Tf 50 760 Td (PHYSICS ACADEMY - Fundamental Physical Constants Table) Tj ET
+BT /F1 11 Tf 50 732 Td (==================================================) Tj ET
+BT /F1 11 Tf 50 712 Td (Speed of light in vacuum \(c\)          = 2.99792458 x 10^8 m/s) Tj ET
+BT /F1 11 Tf 50 692 Td (Planck constant \(h\)                   = 6.62607015 x 10^-34 J*s) Tj ET
+BT /F1 11 Tf 50 672 Td (Reduced Planck constant \(hbar\)        = 1.054571817 x 10^-34 J*s) Tj ET
+BT /F1 11 Tf 50 652 Td (Gravitational constant \(G\)            = 6.67430 x 10^-11 m^3 kg^-1 s^-2) Tj ET
+BT /F1 11 Tf 50 632 Td (Elementary charge \(e\)                 = 1.602176634 x 10^-19 C) Tj ET
+BT /F1 11 Tf 50 612 Td (Electron mass \(m_e\)                   = 9.1093837015 x 10^-31 kg) Tj ET
+BT /F1 11 Tf 50 592 Td (Boltzmann constant \(k_B\)              = 1.380649 x 10^-23 J/K) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001143 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1213
+%%EOF

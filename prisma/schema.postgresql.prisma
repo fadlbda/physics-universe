@@ -1,0 +1,427 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Users
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("STUDENT") // ADMIN | TEACHER | STUDENT
+  avatarUrl    String?
+  bio          String?
+  locale       String   @default("ar") // ar | en | tr
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions      Session[]
+  student       Student?
+  teacher       Teacher?
+  watchProgress WatchProgress[]
+  favorites     Favorite[]
+  quizAttempts  QuizAttempt[]
+  notifications Notification[]
+  payments      Payment[]
+  auditLogs     AuditLog[]
+  contactMsgs   ContactMessage[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// 2. Students
+model Student {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gradeLevel       String   @default("جامعي / ثانوي متقدم")
+  phone            String?
+  country          String?
+  totalWatchSec    Int      @default(0)
+  completedLessons Int      @default(0)
+  joinedAt         DateTime @default(now())
+
+  enrollments Enrollment[]
+
+  @@index([gradeLevel])
+}
+
+// 3. Teachers
+model Teacher {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String   @default("أستاذ الفيزياء النظرية والرياضية")
+  bio             String
+  specialization  String   @default("ميكانيكا الكم • الفيزياء الرياضية • الكهرومغناطيسية")
+  yearsExperience Int      @default(14)
+  photoUrl        String   @default("/images/professor.jpg")
+  socialLinksJson String   @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  courses Course[]
+}
+
+// 4. Subjects (Categories)
+model Subject {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  nameAr      String
+  nameEn      String
+  nameTr      String
+  description String?
+  icon        String   @default("atom")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  courses Course[]
+
+  @@index([sortOrder])
+}
+
+// 5. Courses
+model Course {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  titleAr       String
+  titleEn       String
+  titleTr       String
+  descriptionAr String
+  descriptionEn String
+  descriptionTr String
+  thumbnailUrl  String   @default("/images/course-quantum.jpg")
+  level         String   @default("INTERMEDIATE") // BEGINNER | INTERMEDIATE | ADVANCED
+  term          String   @default("الفصل الدراسي الأول")
+  subjectId     String
+  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacherId     String
+  teacher       Teacher  @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  isPaid        Boolean  @default(false)
+  price         Float    @default(0)
+  isPublished   Boolean  @default(true)
+  isFeatured    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  units       Unit[]
+  lessons     Lesson[]
+  enrollments Enrollment[]
+  quizzes     Quiz[]
+  resources   Resource[]
+  payments    Payment[]
+
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([isPublished, isFeatured])
+  @@index([level])
+}
+
+// 6. Units
+model Unit {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  titleAr     String
+  titleEn     String   @default("")
+  titleTr     String   @default("")
+  description String?
+  sortOrder   Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  lessons Lesson[]
+
+  @@index([courseId, sortOrder])
+}
+
+// 7. Lessons
+model Lesson {
+  id           String   @id @default(cuid())
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  unitId       String
+  unit         Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  titleAr      String
+  titleEn      String   @default("")
+  titleTr      String   @default("")
+  description  String
+  summary      String   @default("")
+  teacherNotes String   @default("")
+  equationLatex String  @default("")
+  term         String   @default("الفصل الدراسي الأول")
+  difficulty   String   @default("INTERMEDIATE") // BEGINNER | INTERMEDIATE | ADVANCED
+  sortOrder    Int      @default(1)
+  isFree       Boolean  @default(true)
+  isPublished  Boolean  @default(true)
+  viewCount    Int      @default(0)
+  durationSec  Int      @default(600)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  video         Video?
+  parts         VideoPart[]
+  watchProgress WatchProgress[]
+  favorites     Favorite[]
+  quizzes       Quiz[]
+  resources     Resource[]
+
+  @@index([courseId, sortOrder])
+  @@index([unitId, sortOrder])
+  @@index([isPublished, viewCount])
+  @@index([isPublished, createdAt])
+}
+
+// 7b. VideoParts (Ordered explanation chapters/segments inside each lesson video)
+model VideoPart {
+  id          String   @id @default(cuid())
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  titleAr     String
+  titleEn     String   @default("")
+  summary     String   @default("")
+  startSec    Int      @default(0)
+  endSec      Int      @default(0)
+  sortOrder   Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@index([lessonId, sortOrder])
+  @@index([titleAr])
+}
+
+// 8. Videos (metadata & external/storage URLs only — never binary blobs in DB)
+model Video {
+  id            String   @id @default(cuid())
+  lessonId      String   @unique
+  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  provider      String   @default("LOCAL") // LOCAL | HLS | EXTERNAL | YOUTUBE | VIMEO
+  sourceUrl     String
+  sourcesJson   String   @default("{}") // JSON map: {"360p":"...","480p":"...","720p":"...","1080p":"...","hls":"..."}
+  thumbnailUrl  String?
+  captionsUrl   String?
+  durationSec   Int      @default(600)
+  fileSizeBytes Int      @default(0)
+  mimeType      String   @default("video/mp4")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// 9. Enrollments
+model Enrollment {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  status      String   @default("ACTIVE") // ACTIVE | COMPLETED | SUSPENDED
+  progressPct Int      @default(0)
+  enrolledAt  DateTime @default(now())
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+  @@index([status])
+}
+
+// 10. WatchProgress (Continue Learning + Watch History)
+model WatchProgress {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId      String
+  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  positionSec   Int      @default(0)
+  durationSec   Int      @default(0)
+  completed     Boolean  @default(false)
+  lastWatchedAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([userId, lastWatchedAt])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+// 11. Quizzes
+model Quiz {
+  id           String   @id @default(cuid())
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId     String?
+  lesson       Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  titleAr      String
+  titleEn      String   @default("")
+  titleTr      String   @default("")
+  description  String   @default("")
+  timeLimitMin Int      @default(15)
+  passingScore Int      @default(60)
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  questions Question[]
+  attempts  QuizAttempt[]
+
+  @@index([courseId])
+  @@index([isPublished])
+}
+
+// 12. Questions
+model Question {
+  id            String  @id @default(cuid())
+  quizId        String
+  quiz          Quiz    @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  type          String  @default("MCQ") // MCQ | TRUE_FALSE | NUMERIC
+  prompt        String
+  equationLatex String  @default("")
+  optionsJson   String  @default("[]") // JSON array of option strings
+  correctAnswer String
+  tolerance     Float   @default(0.05) // numeric tolerance for calculation problems
+  explanation   String  @default("")
+  points        Int     @default(10)
+  sortOrder     Int     @default(1)
+
+  @@index([quizId, sortOrder])
+}
+
+// 13. QuizAttempts
+model QuizAttempt {
+  id           String   @id @default(cuid())
+  quizId       String
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answersJson  String
+  score        Int
+  maxScore     Int
+  percentage   Int
+  passed       Boolean
+  timeTakenSec Int      @default(0)
+  completedAt  DateTime @default(now())
+
+  @@index([userId, completedAt])
+  @@index([quizId])
+}
+
+// 14. Resources (Educational Library)
+model Resource {
+  id            String   @id @default(cuid())
+  titleAr       String
+  titleEn       String   @default("")
+  titleTr       String   @default("")
+  description   String   @default("")
+  category      String   @default("PDF") // PDF | SUMMARY | FORMULAS | TABLE | EXERCISE | EXAM | WORKSHEET
+  fileUrl       String
+  fileName      String
+  fileSizeBytes Int      @default(0)
+  mimeType      String   @default("application/pdf")
+  courseId      String?
+  course        Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lessonId      String?
+  lesson        Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  isFree        Boolean  @default(true)
+  downloadCount Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  @@index([category])
+  @@index([courseId])
+  @@index([lessonId])
+}
+
+// 15. Notifications
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?  // null = broadcast announcement to all students
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String   @default("ANNOUNCEMENT") // ANNOUNCEMENT | QUIZ | LESSON | SYSTEM
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+// 16. Payments
+model Payment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  amount    Float
+  currency  String   @default("USD")
+  status    String   @default("PAID") // PENDING | PAID | REFUNDED
+  reference String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([courseId])
+}
+
+// Security Audit Logs
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action       String
+  entityType   String
+  entityId     String?
+  metadataJson String   @default("{}")
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([entityType, createdAt])
+}
+
+// Website Settings
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// Contact / Student Inquiries
+model ContactMessage {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

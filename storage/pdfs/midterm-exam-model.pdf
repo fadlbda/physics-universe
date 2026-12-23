@@ -1,0 +1,39 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 752 >>
+stream
+BT /F1 16 Tf 50 760 Td (PHYSICS ACADEMY - Comprehensive Physics Midterm Model) Tj ET
+BT /F1 11 Tf 50 732 Td (==================================================) Tj ET
+BT /F1 11 Tf 50 712 Td (Section A: Conceptual & Theoretical Derivations \(40 pts\)) Tj ET
+BT /F1 11 Tf 50 692 Td (Q1: Prove that eigenvalues of a Hermitian operator are always real.) Tj ET
+BT /F1 11 Tf 50 672 Td (Q2: Derive the wave equation for E\(r,t\) from Maxwell equations in vacuum.) Tj ET
+BT /F1 11 Tf 50 652 Td (Section B: Quantitative Calculations \(60 pts\)) Tj ET
+BT /F1 11 Tf 50 632 Td (Q3: Calculate the ground state energy of an electron in a 1 nm box.) Tj ET
+BT /F1 11 Tf 50 612 Td (Q4: Determine the electric field inside and outside a uniformly charged sphere.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001043 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1113
+%%EOF
