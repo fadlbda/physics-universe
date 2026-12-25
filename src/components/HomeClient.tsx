@@ -247,6 +247,10 @@ export function HomeClient({
                 <HelpCircle size={18} aria-hidden="true" />
                 <span>بنك الأسئلة</span>
               </Link>
+              <Link href="/library" className="btn btn-outline">
+                <BookOpen size={18} aria-hidden="true" />
+                <span>المكتبة العلمية</span>
+              </Link>
             </div>
           </div>
 
