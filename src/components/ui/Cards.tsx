@@ -55,7 +55,7 @@ export function PhysicsCard({
   href?: string;
 }) {
   return (
-    <ScientificCardShell accent="#C9A66B">
+    <ScientificCardShell accent="var(--gold)">
       <div className="sci-card-body">
         <div className="sci-card-head">
           <span className="sci-card-icon-wrap" aria-hidden="true">
@@ -90,7 +90,7 @@ export function MathematicsCard({
   href?: string;
 }) {
   return (
-    <ScientificCardShell accent="#5EA9D6">
+    <ScientificCardShell accent="var(--cyan-2050)">
       <div className="sci-card-body">
         <div className="sci-card-head">
           <span className="sci-card-icon-wrap" style={{ color: 'var(--cyan-2050)' }} aria-hidden="true">
@@ -125,7 +125,7 @@ export function MechanicsCard({
   href?: string;
 }) {
   return (
-    <ScientificCardShell accent="#49B394">
+    <ScientificCardShell accent="var(--aurora-teal)">
       <div className="sci-card-body">
         <div className="sci-card-head">
           <span className="sci-card-icon-wrap" style={{ color: 'var(--emerald)' }} aria-hidden="true">
@@ -160,7 +160,7 @@ export function PlanetCard({
   href?: string;
 }) {
   return (
-    <ScientificCardShell accent="#9D86CC">
+    <ScientificCardShell accent="var(--violet-2050)">
       <div className="sci-card-body">
         <div className="sci-card-head">
           <span className="sci-card-icon-wrap" style={{ color: 'var(--violet-sci)' }} aria-hidden="true">
@@ -296,11 +296,18 @@ export function BookCard({
           <div style={{ marginBlockStart: 'auto' }}>{actions}</div>
         ) : (
           <div style={{ display: 'flex', gap: 8, marginBlockStart: 'auto' }}>
-            <Link href="/library" className="btn btn-secondary btn-sm" style={{ flex: 1 }}>
+            <Link href={`/library?q=${encodeURIComponent(titleAr)}`} className="btn btn-secondary btn-sm" style={{ flex: 1 }}>
               تفاصيل الكتاب
             </Link>
             {legalUrl && (
-              <a href={legalUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+              <a
+                href={legalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline btn-sm"
+                aria-label={`المصدر القانوني لكتاب ${titleAr}`}
+                title="فتح المصدر القانوني"
+              >
                 <ExternalLink size={15} aria-hidden="true" />
               </a>
             )}

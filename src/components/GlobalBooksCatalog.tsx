@@ -91,6 +91,16 @@ export function GlobalBooksCatalog({ initialQuery = '' }: { initialQuery?: strin
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [ratingBusy, setRatingBusy] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (initialQuery) return;
+    try {
+      const urlQ = new URLSearchParams(window.location.search).get('q');
+      if (urlQ) setQ(urlQ);
+    } catch {
+      // ignore
+    }
+  }, [initialQuery]);
+
   const loadBooks = useCallback(async () => {
     setLoading(true);
     try {

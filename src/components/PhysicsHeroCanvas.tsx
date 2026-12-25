@@ -354,13 +354,12 @@ export function PhysicsHeroCanvas() {
         pointerRef.current.ty = 0;
       }}
     >
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+      <div className="scene-pills-grid">
         {SCENE_ORDER.map((key, idx) => (
           <button
             key={key}
             type="button"
-            className={`btn btn-sm ${modeIndex === idx ? 'btn-primary' : 'btn-ghost'}`}
-            style={{ minBlockSize: 38, paddingInline: 11, fontSize: '0.78rem' }}
+            className={`btn btn-sm scene-pill-btn ${modeIndex === idx ? 'btn-primary' : 'btn-ghost'}`}
             onClick={() => setModeIndex(idx)}
           >
             {SCENE_META[key].label}

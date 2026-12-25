@@ -362,10 +362,20 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Full Organized Mobile Drawer covering all 11 sections */}
+        {/* Full Organized Mobile Drawer covering all sections + 1-tap Search */}
         {menuOpen && (
           <nav className="mobile-drawer" aria-label={isArabic ? 'القائمة الجوالة' : 'Mobile Navigation'}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={handleQuickSearch}
+            >
+              <Search size={18} aria-hidden="true" />
+              <span>{labels.search} — ابحث في الدروس والمعادلات والكتب</span>
+            </button>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <Link href="/" className="nav-link" aria-current={pathname === '/' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
                 <Home size={18} aria-hidden="true" /> <span>{labels.home}</span>
               </Link>

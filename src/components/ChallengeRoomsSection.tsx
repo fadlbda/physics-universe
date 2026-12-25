@@ -186,12 +186,12 @@ export function ChallengeRoomsSection() {
         </div>
 
         {/* Room Selector Buttons */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div className="room-tabs-grid">
           {CHALLENGE_ROOMS.map((r) => (
             <button
               key={r.id}
               type="button"
-              className={`btn btn-sm ${r.id === room.id ? 'btn-primary' : 'btn-secondary'}`}
+              className={`btn btn-sm room-tab-btn ${r.id === room.id ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setActiveId(r.id)}
             >
               <span>{r.title.replace('غرفة تحدي ', '')}</span>

@@ -247,16 +247,28 @@ export function SmartSearchBar({
         )}
         <button
           type="button"
-          className={`btn btn-sm ${showFilters ? 'btn-primary' : 'btn-ghost'}`}
-          style={{ minBlockSize: 38, paddingInline: 12 }}
+          className={`btn btn-sm ${showFilters ? 'btn-secondary' : 'btn-ghost'}`}
+          style={{ minBlockSize: 38, paddingInline: 11 }}
           onClick={() => {
             setShowFilters((v) => !v);
             setIsOpen(true);
           }}
           aria-expanded={showFilters}
         >
-          <Filter size={16} aria-hidden="true" />
+          <Filter size={15} aria-hidden="true" />
           <span>فلاتر</span>
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          style={{ minBlockSize: 38, paddingInline: 14 }}
+          onClick={() => {
+            setIsOpen(true);
+            runSearch();
+          }}
+        >
+          <Search size={15} aria-hidden="true" />
+          <span>بحث</span>
         </button>
       </div>
 

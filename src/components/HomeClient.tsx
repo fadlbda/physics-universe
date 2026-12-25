@@ -229,15 +229,15 @@ export function HomeClient({
               تجربة علمية فضائية مشرقة بإشراف الأستاذ Likardo تجمع الفيزياء والميكانيكا والرياضيات وعلم الفلك، مع بنك 1,500 سؤال غير مكرر، ومكتبة الكتب العلمية (1900–2026)، والمرصد الفضائي، ومختبر من 13 محاكاة رياضية حقيقية.
             </p>
 
-            {/* Section 3: Science Exploration Action Buttons (50px Primary, 44px Secondary) */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {/* Section 3: Science Exploration Action Buttons (Symmetrical on Mobile & Desktop) */}
+            <div className="hero-cta-grid">
               <Link href="#learning-path" className="btn btn-primary btn-lg">
                 <span>ابدأ رحلتك العلمية</span>
                 <ArrowIcon size={20} aria-hidden="true" />
               </Link>
               <Link href="/worlds" className="btn btn-secondary">
                 <Compass size={18} aria-hidden="true" />
-                <span>استكشف العوالم الأربعة</span>
+                <span>العوالم الأربعة</span>
               </Link>
               <Link href="/lab" className="btn btn-outline">
                 <FlaskConical size={18} aria-hidden="true" />
@@ -508,14 +508,14 @@ export function HomeClient({
 
           <div className="grid-4">
             {[
-              { label: 'سؤال علمي غير مكرر', value: stats.questions.toLocaleString('en-US'), icon: HelpCircle },
-              { label: 'درس فيديو مجاني', value: stats.lessons, icon: Video },
-              { label: 'كتاب علمي (1900–2026)', value: stats.books, icon: BookOpen },
-              { label: 'وحدة تعليمية وطالب', value: `${stats.units} / ${stats.students}`, icon: Layers },
+              { label: 'سؤال علمي غير مكرر', value: stats.questions.toLocaleString('en-US'), icon: HelpCircle, href: '/question-bank', cta: 'افتح بنك الأسئلة' },
+              { label: 'درس فيديو مجاني', value: stats.lessons, icon: Video, href: '/videos', cta: 'شاهد الدروس' },
+              { label: 'كتاب علمي (1900–2026)', value: stats.books, icon: BookOpen, href: '/library', cta: 'تصفح المكتبة' },
+              { label: 'وحدة تعليمية وطالب', value: `${stats.units} / ${stats.students}`, icon: Layers, href: '/courses', cta: 'استعرض الدورات' },
             ].map((s) => {
               const Icon = s.icon;
               return (
-                <div key={s.label} className="glass-card" style={{ padding: 22, display: 'grid', gap: 8 }}>
+                <Link key={s.label} href={s.href} className="glass-card glass-card-interactive" style={{ padding: 22, display: 'grid', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <Icon size={24} className="text-gold" aria-hidden="true" />
                     <span className="badge badge-gold mono">LIVE DB</span>
@@ -524,7 +524,11 @@ export function HomeClient({
                     {s.value}
                   </strong>
                   <span className="text-muted" style={{ fontSize: '0.86rem' }}>{s.label}</span>
-                </div>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--cyan-2050)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <span>{s.cta}</span>
+                    <ArrowIcon size={14} aria-hidden="true" />
+                  </span>
+                </Link>
               );
             })}
           </div>

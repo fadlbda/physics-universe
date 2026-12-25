@@ -68,7 +68,7 @@ export function LearningPathSection({ lessons }: { lessons: PathLessonItem[] }) 
               لا تُعرض الدروس بشكل عشوائي؛ كل درس مرتبط بمستوى صعوبة يحدده الأستاذ Likardo فعلياً من لوحة التحكم لضمان التدرّج الأكاديمي الصحيح.
             </p>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <div className="level-tabs-bar">
             <button
               type="button"
               className={`btn btn-sm ${selectedLevel === 'ALL' ? 'btn-primary' : 'btn-ghost'}`}
