@@ -18,6 +18,7 @@ import {
   Moon,
   Orbit,
   Search,
+  Settings,
   ShieldCheck,
   Sun,
   User,
@@ -73,6 +74,7 @@ export function SiteHeader() {
         videos: 'الفيديوهات المقسّمة',
         quizzes: 'الاختبارات',
         whiteboard: 'سبورة Likardo',
+        settings: 'الإعدادات',
         account: 'حسابي',
         admin: 'الإدارة',
         search: 'البحث العلمي',
@@ -92,6 +94,7 @@ export function SiteHeader() {
         videos: 'Video Parts',
         quizzes: 'Quizzes',
         whiteboard: 'Whiteboard',
+        settings: 'Settings',
         account: 'Account',
         admin: 'Admin',
         search: 'Search',
@@ -143,6 +146,12 @@ export function SiteHeader() {
       label: labels.whiteboard,
       href: '/whiteboard',
       icon: <Compass size={18} aria-hidden="true" />,
+    },
+    {
+      id: 'settings',
+      label: labels.settings,
+      href: '/settings',
+      icon: <Settings size={18} aria-hidden="true" />,
     },
   ];
 
@@ -250,6 +259,15 @@ export function SiteHeader() {
               >
                 <Search size={18} aria-hidden="true" />
               </button>
+
+              <Link
+                href="/settings"
+                className={`btn btn-icon ${pathname.startsWith('/settings') ? 'btn-primary' : 'btn-ghost'}`}
+                aria-label={labels.settings}
+                title={labels.settings}
+              >
+                <Settings size={18} aria-hidden="true" />
+              </Link>
 
               <button
                 type="button"
@@ -362,7 +380,7 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Full Organized Mobile Drawer covering all sections + 1-tap Search */}
+        {/* Full Organized Mobile Drawer covering all sections + 1-tap Search & Settings */}
         {menuOpen && (
           <nav className="mobile-drawer" aria-label={isArabic ? 'القائمة الجوالة' : 'Mobile Navigation'}>
             <button
@@ -378,6 +396,9 @@ export function SiteHeader() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <Link href="/" className="nav-link" aria-current={pathname === '/' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
                 <Home size={18} aria-hidden="true" /> <span>{labels.home}</span>
+              </Link>
+              <Link href="/settings" className="nav-link" aria-current={pathname.startsWith('/settings') ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
+                <Settings size={18} aria-hidden="true" /> <span>{labels.settings}</span>
               </Link>
               <Link href="/observatory" className="nav-link" aria-current={pathname.startsWith('/observatory') ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
                 <Orbit size={18} aria-hidden="true" /> <span>{labels.universe}</span>
@@ -411,6 +432,9 @@ export function SiteHeader() {
               </Link>
               <Link href="/quizzes" className="nav-link" aria-current={pathname.startsWith('/quizzes') ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
                 <ClipboardCheck size={18} aria-hidden="true" /> <span>{labels.quizzes}</span>
+              </Link>
+              <Link href="/whiteboard" className="nav-link" aria-current={pathname.startsWith('/whiteboard') ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
+                <Compass size={18} aria-hidden="true" /> <span>{labels.whiteboard}</span>
               </Link>
             </div>
 

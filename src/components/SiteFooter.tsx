@@ -54,6 +54,7 @@ export function SiteFooter() {
               <li><Link href="/lab">المختبر العلمي التفاعلي (13 محاكاة)</Link></li>
               <li><Link href="/videos">الفيديوهات المقسّمة ومحرك البحث</Link></li>
               <li><Link href="/quizzes">الاختبارات والتقييم الذكي</Link></li>
+              <li><Link href="/settings">إعدادات الموقع والتجربة الشخصية</Link></li>
             </ul>
           </div>
 

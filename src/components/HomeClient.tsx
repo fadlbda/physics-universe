@@ -1,17 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
   Award,
   BookOpen,
+  ClipboardCheck,
   Compass,
   FlaskConical,
   HelpCircle,
   Layers,
   Orbit,
+  Settings,
   Sparkles,
   Users,
   Video,
@@ -19,21 +21,16 @@ import {
 import { useApp } from './AppProvider';
 import { PhysicsHeroCanvas } from './PhysicsHeroCanvas';
 import { SmartSearchBar } from './SmartSearchBar';
-import { ScienceExplorerSection, DisciplineCountMap } from './ScienceExplorerSection';
-import { LearningPathSection, PathLessonItem } from './LearningPathSection';
-import { ChallengeRoomsSection } from './ChallengeRoomsSection';
+import { DisciplineCountMap } from './ScienceExplorerSection';
+import { PathLessonItem } from './LearningPathSection';
 import { ProfessorCVSection } from './ProfessorCVSection';
 import { ContactForm } from './ContactForm';
+import { SettingsPanel } from './SettingsPanel';
 import {
-  BookCard,
-  ExperimentCard,
   MathematicsCard,
   MechanicsCard,
   PhysicsCard,
   PlanetCard,
-  QuestionCard,
-  ScientistCard,
-  TelescopeCard,
   VideoCard,
 } from './ui/Cards';
 
@@ -140,59 +137,153 @@ interface HomeProps {
   };
 }
 
-const FEATURED_LABS = [
+type HomePillar = 'intro' | 'sections' | 'settings';
+
+const PILLARS: Array<{
+  id: HomePillar;
+  step: string;
+  index: number;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+}> = [
   {
-    title: 'حركة المقذوفات والمدى',
-    en: 'Projectiles',
-    equation: 'R = v₀² sin(2θ) / g',
-    description: 'غيّر سرعة الإطلاق والزاوية وشاهد المسار المكافئ وأقصى ارتفاع وزمن الطيران لحظياً.',
+    id: 'intro',
+    step: '01',
+    index: 0,
+    title: 'المقدمة والشروحات',
+    shortTitle: 'الشروحات',
+    subtitle: 'العوالم الأربعة وأحدث الدروس',
+    icon: Video,
   },
   {
-    title: 'قوة لورنتز والمجال المغناطيسي',
-    en: 'EM Fields',
-    equation: 'F = q(v × B),  r = mv / qB',
-    description: 'محاكاة حركة جسيم مشحون داخل مجال مغناطيسي منتظم مع حساب تردد ونصف قطر السيكلوترون.',
+    id: 'sections',
+    step: '02',
+    index: 1,
+    title: 'الأقسام العلمية',
+    shortTitle: 'الأقسام',
+    subtitle: 'المختبر، المكتبة، المرصد والاختبارات',
+    icon: Compass,
   },
   {
-    title: 'الديناميكا الحرارية والغاز المثالي',
-    en: 'Thermodynamics',
-    equation: 'P V = n R T,  η = 1 - Tc/Th',
-    description: 'تحكم بالحرارة والحجم والمولات وراقب حركة الجزيئات والضغط وكفاءة كارنو.',
-  },
-  {
-    title: 'البصريات والعدسات الرقيقة',
-    en: 'Optics & Lenses',
-    equation: '1/f = 1/do + 1/di',
-    description: 'تتبع الأشعة الضوئية عبر العدسة المحدبة واكتشف موقع وتكبير وطبيعة الصورة المتكوّنة.',
+    id: 'settings',
+    step: '03',
+    index: 2,
+    title: 'الإعدادات والأستاذ',
+    shortTitle: 'الإعدادات',
+    subtitle: 'التخصيص، السيرة الذاتية والتواصل',
+    icon: Settings,
   },
 ];
 
 export function HomeClient({
   latestLessons,
-  pathLessons,
-  featuredBooks,
-  featuredTelescopes,
-  featuredScientists,
-  featuredQuestions,
-  disciplineCounts,
   teacher,
   stats,
 }: HomeProps) {
   const { locale } = useApp();
+  const [activePillar, setActivePillar] = useState<HomePillar>('intro');
+  const trackerRef = useRef<HTMLDivElement | null>(null);
   const ArrowIcon = locale === 'ar' ? ArrowLeft : ArrowRight;
+
+  const activeMeta = PILLARS.find((p) => p.id === activePillar) || PILLARS[0];
+  const progressPercent = ((activeMeta.index + 1) / PILLARS.length) * 100;
+
+  const selectPillar = (id: HomePillar, shouldScroll = false) => {
+    setActivePillar(id);
+    if (shouldScroll && trackerRef.current) {
+      trackerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const sectionModules = [
+    {
+      title: 'العوالم العلمية الأربعة',
+      badge: '42 فرعاً',
+      accent: 'var(--gold)',
+      description: 'الفيزياء، الرياضيات، الميكانيكا، وعلم الفلك مقسّمة بصفحة مخصصة لكل عالم علمي.',
+      href: '/worlds',
+      cta: 'فتح العوالم العلمية',
+      icon: Compass,
+    },
+    {
+      title: 'الفيديوهات والشروحات المقسّمة',
+      badge: `${stats.lessons} درس`,
+      accent: 'var(--cyan-2050)',
+      description: 'شروحات الأستاذ Likardo مقسّمة إلى أجزاء زمنية واضحة مع المعادلات والملخصات.',
+      href: '/videos',
+      cta: 'تصفح الشروحات',
+      icon: Video,
+    },
+    {
+      title: 'المختبر العلمي التفاعلي',
+      badge: '13 محاكاة',
+      accent: 'var(--aurora-teal)',
+      description: 'جرّب قوانين الحركة والمقذوفات والكهرباء والعدسات والمدارات بمحاكاة رياضية حقيقية.',
+      href: '/lab',
+      cta: 'دخول المختبر',
+      icon: FlaskConical,
+    },
+    {
+      title: 'المكتبة العلمية العالمية',
+      badge: `${stats.books} كتاباً`,
+      accent: 'var(--gold)',
+      description: 'كتب علمية موثّقة (1900–2026)، جداول وحدات SI، الثوابت الفيزيائية، وملفات PDF.',
+      href: '/library',
+      cta: 'فتح المكتبة',
+      icon: BookOpen,
+    },
+    {
+      title: 'المرصد الفضائي والتلسكوبات',
+      badge: 'NASA / ESA',
+      accent: 'var(--cyan-2050)',
+      description: 'تلسكوبات جيمس ويب وهابل وشاندرا والمراصد الأرضية ببيانات علمية رسمية.',
+      href: '/observatory',
+      cta: 'دخول المرصد',
+      icon: Orbit,
+    },
+    {
+      title: 'العلماء وتاريخ العلوم',
+      badge: '1900–2026',
+      accent: 'var(--violet-2050)',
+      description: 'سِيَر روّاد الفيزياء والرياضيات والخط الزمني التاريخي للاكتشافات العلمية.',
+      href: '/scientists',
+      cta: 'استعراض العلماء',
+      icon: Award,
+    },
+    {
+      title: 'بنك الأسئلة العلمي (قسم مستقل)',
+      badge: `${stats.questions.toLocaleString('en-US')} سؤال`,
+      accent: 'var(--violet-2050)',
+      description: 'أسئلة ومسائل متدرجة بـ 5 مستويات مع التلميح والحلول المفصلة ونقاط XP في صفحتها المستقلة.',
+      href: '/question-bank',
+      cta: 'فتح بنك الأسئلة',
+      icon: HelpCircle,
+    },
+    {
+      title: 'الاختبارات والتقييم (قسم مستقل)',
+      badge: 'تقييم فوري',
+      accent: 'var(--aurora-teal)',
+      description: 'الاختبارات الموقّتة والتصحيح التلقائي ومتابعة مستوى الطالب في قسمها المستقل.',
+      href: '/quizzes',
+      cta: 'دخول الاختبارات',
+      icon: ClipboardCheck,
+    },
+  ];
 
   return (
     <div>
-      {/* PROMINENT LUMINOUS SMART SEARCH STRIP (Signature final_step_143 Top Entry) */}
+      {/* TOP LUMINOUS SMART SEARCH STRIP */}
       <section className="section-tight search-strip-bar">
         <div className="container">
           <SmartSearchBar />
         </div>
       </section>
 
-      {/* SECTIONS 1, 2, 3: LUMINOUS OBSERVATORY STATUS CARD + COSMIC HERO SCENE + TITLE + EXPLORE BUTTONS */}
+      {/* CLEAN HERO INTRODUCTION + INTERACTIVE COSMIC SCENE */}
       <section className="hero-shell">
-        <div className="container" style={{ marginBlockEnd: 20 }}>
+        <div className="container" style={{ marginBlockEnd: 18 }}>
           <div className="hud-2050-strip">
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
               <span className="badge badge-gold">
@@ -200,7 +291,7 @@ export function HomeClient({
                 <span>المرصد العلمي المتقدم • OBSERVATORY EDITION</span>
               </span>
               <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                أكاديمية الفيزياء النظرية وميكانيكا الكم — بإشراف الأستاذ Likardo (@likardo54)
+                أكاديمية الفيزياء النظرية وميكانيكا الكم — الأستاذ Likardo (@likardo54)
               </span>
             </div>
             <div className="mono" style={{ fontSize: '0.8rem', color: 'var(--cyan-2050)', display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -211,7 +302,7 @@ export function HomeClient({
         </div>
 
         <div className="container hero-grid">
-          <div style={{ display: 'grid', gap: 18 }}>
+          <div style={{ display: 'grid', gap: 16 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <span className="badge badge-gold">
                 PHYSICS UNIVERSE • عالم الفيزياء والعلوم والميكانيكا
@@ -225,324 +316,313 @@ export function HomeClient({
               افهم الكون... <span className="hero-title-accent">واكتشف القوانين التي تحكمه.</span>
             </h1>
 
-            <p className="text-secondary" style={{ fontSize: '1.04rem', maxInlineSize: '56ch', lineHeight: 1.8 }}>
-              تجربة علمية فضائية مشرقة بإشراف الأستاذ Likardo تجمع الفيزياء والميكانيكا والرياضيات وعلم الفلك، مع بنك 1,500 سؤال غير مكرر، ومكتبة الكتب العلمية (1900–2026)، والمرصد الفضائي، ومختبر من 13 محاكاة رياضية حقيقية.
+            <p className="text-secondary" style={{ fontSize: '1.02rem', maxInlineSize: '56ch', lineHeight: 1.8 }}>
+              منصة علمية منظّمة بإشراف الأستاذ Likardo: ابدأ بالمقدمة والشروحات، ثم تنقّل بين الأقسام العلمية المستقلة والإعدادات المخصّصة بسلاسة عبر أزرار التتبع الثلاثة أدناه دون ازدحام.
             </p>
 
-            {/* Section 3: Science Exploration Action Buttons (Symmetrical on Mobile & Desktop) */}
-            <div className="hero-cta-grid">
-              <Link href="#learning-path" className="btn btn-primary btn-lg">
-                <span>ابدأ رحلتك العلمية</span>
-                <ArrowIcon size={20} aria-hidden="true" />
-              </Link>
-              <Link href="/worlds" className="btn btn-secondary">
+            {/* 3 Clear Hero Action Buttons synced with the 3-Button Tracker */}
+            <div className="hero-cta-3-grid">
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                onClick={() => selectPillar('intro', true)}
+              >
+                <Video size={19} aria-hidden="true" />
+                <span>المقدمة والشروحات</span>
+                <ArrowIcon size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => selectPillar('sections', true)}
+              >
                 <Compass size={18} aria-hidden="true" />
-                <span>العوالم الأربعة</span>
-              </Link>
-              <Link href="/lab" className="btn btn-outline">
-                <FlaskConical size={18} aria-hidden="true" />
-                <span>المختبر العلمي</span>
-              </Link>
-              <Link href="/question-bank" className="btn btn-outline">
-                <HelpCircle size={18} aria-hidden="true" />
-                <span>بنك الأسئلة</span>
-              </Link>
-              <Link href="/library" className="btn btn-outline">
-                <BookOpen size={18} aria-hidden="true" />
-                <span>المكتبة العلمية</span>
-              </Link>
+                <span>الأقسام العلمية</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => selectPillar('settings', true)}
+              >
+                <Settings size={18} aria-hidden="true" />
+                <span>الإعدادات والأستاذ</span>
+              </button>
             </div>
           </div>
 
-          {/* Section 1: Main Cosmic Scene (4 Auto-Cycling Scenes) */}
           <PhysicsHeroCanvas />
         </div>
       </section>
 
-      {/* SECTION 5: SCIENTIFIC DISCIPLINES (4 UNIFIED WORLD CARDS + 8-DISCIPLINE EXPLORER) */}
-      <section className="section">
-        <div className="container" style={{ display: 'grid', gap: 28 }}>
-          <div className="section-header" style={{ marginBlockEnd: 0 }}>
-            <div>
-              <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
-                <Compass size={14} aria-hidden="true" /> التخصصات العلمية الأربعة
+      {/* TRACKED 3-BUTTON SECTION NAVIGATOR (أقسام أقسام مع تتبع الثلاث أزرار) */}
+      <div ref={trackerRef} className="section-tracker-bar" id="sections-tracker">
+        <div className="container" style={{ display: 'grid', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Layers size={16} className="text-gold" aria-hidden="true" />
+              <span style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                تصفح الواجهة قسمًا بقسم — القسم النشط: {activeMeta.title}
               </span>
-              <h2 className="section-title">اختر عالمك العلمي وابدأ التعمّق المنظّم</h2>
             </div>
-            <Link href="/worlds" className="btn btn-secondary">
-              عرض كل الفروع (42 فرعاً)
-            </Link>
+            <span className="badge badge-gold mono">
+              {activeMeta.index + 1} / {PILLARS.length}
+            </span>
           </div>
 
-          <div className="grid-4">
-            <PhysicsCard
-              title="عالم الفيزياء"
-              subtitle="PHYSICS WORLD"
-              countLabel="11 فرعاً"
-              description="الميكانيكا الكلاسيكية، ميكانيكا الكم، النسبية، الكهرومغناطيسية، البصريات، والفيزياء النووية."
-            />
-            <MathematicsCard
-              title="عالم الرياضيات"
-              subtitle="MATHEMATICS WORLD"
-              countLabel="11 فرعاً"
-              description="الجبر، الهندسة، التفاضل والتكامل، المعادلات التفاضلية، الجبر الخطي، والتحليل الرياضي."
-            />
-            <MechanicsCard
-              title="عالم الميكانيكا"
-              subtitle="MECHANICAL WORLD"
-              countLabel="10 فروع"
-              description="الإستاتيكا، الديناميكا، الحركة الدورانية، التروس، المحركات، ميكانيكا الموائع، والروبوتات."
-            />
-            <PlanetCard
-              title="عالم الفلك والكون"
-              subtitle="ASTRONOMY WORLD"
-              countLabel="10 فروع"
-              description="المجموعة الشمسية، النجوم، المجرات، الثقوب السوداء، الميكانيكا المدارية، وعلم الكونيات."
-            />
-          </div>
-        </div>
-      </section>
-      <ScienceExplorerSection counts={disciplineCounts} />
-
-      {/* SECTION 6: SCIENCE LEARNING PATH (4 LEVELS) */}
-      <LearningPathSection lessons={pathLessons} />
-
-      {/* SECTION 7: LATEST LESSONS (UNIFIED 16:9 VIDEO CARDS) */}
-      <section className="section">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
-                <Video size={14} aria-hidden="true" /> أحدث الدروس المضافة
-              </span>
-              <h2 className="section-title">أحدث دروس الفيديو والشروحات المقسّمة</h2>
-            </div>
-            <Link href="/videos" className="btn btn-secondary">
-              تصفح كل الفيديوهات
-            </Link>
-          </div>
-          <div className="grid-4">
-            {latestLessons.map((lesson) => (
-              <VideoCard
-                key={lesson.id}
-                id={lesson.id}
-                title={lesson.titleAr}
-                courseTitle={lesson.course.titleAr}
-                unitTitle={lesson.unit.titleAr}
-                thumbnailUrl={lesson.course.thumbnailUrl}
-                durationSec={lesson.durationSec}
-                viewCount={lesson.viewCount}
-                difficulty={lesson.difficulty}
-                partsCount={lesson._count?.parts}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 8: RECOMMENDED SCIENTIFIC BOOKS (1900–2026 — UNIFIED 2:3 BOOK CARDS) */}
-      <section className="section" style={{ background: 'var(--bg-secondary)', borderBlock: '1px solid var(--border-subtle)' }}>
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
-                <BookOpen size={14} aria-hidden="true" /> المكتبة العالمية للكتب (1900–2026)
-              </span>
-              <h2 className="section-title">الكتب العلمية الموصى بها للطالب والباحث</h2>
-            </div>
-            <Link href="/library" className="btn btn-secondary">
-              تصفح المكتبة ({stats.books} كتاباً)
-            </Link>
-          </div>
-          <div className="grid-2">
-            {featuredBooks.map((book) => (
-              <BookCard
-                key={book.id}
-                titleAr={book.titleAr}
-                titleEn={book.title}
-                author={book.author}
-                year={book.year}
-                field={book.field}
-                coverUrl={book.coverUrl}
-                description={book.description}
-                legalUrl={book.legalUrl}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 9: EXPLORE TELESCOPES & COSMIC OBSERVATORY (UNIFIED 16:10 TELESCOPE CARDS) */}
-      <section className="section">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <span className="badge badge-cyan" style={{ marginBlockEnd: 8 }}>
-                <Orbit size={14} aria-hidden="true" /> COSMIC OBSERVATORY • NASA / ESA / ESO
-              </span>
-              <h2 className="section-title">استكشاف التلسكوبات الفضائية والمراصد العالمية</h2>
-            </div>
-            <Link href="/observatory" className="btn btn-secondary">
-              افتح المرصد الكامل (6 مراصد)
-            </Link>
-          </div>
-          <div className="grid-3">
-            {featuredTelescopes.map((tel) => (
-              <TelescopeCard
-                key={tel.id}
-                nameAr={tel.nameAr}
-                nameEn={tel.name}
-                agency={tel.agency}
-                launchYear={tel.launchYear}
-                type={tel.type}
-                wavelengths={tel.wavelengths}
-                imageUrl={tel.imageUrl}
-                summary={tel.technicalSpec}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 10: CHALLENGES & SCIENTIFIC QUESTION BANK */}
-      <section className="section" style={{ background: 'var(--bg-secondary)', borderBlock: '1px solid var(--border-subtle)' }}>
-        <div className="container" style={{ display: 'grid', gap: 28 }}>
-          <div className="section-header" style={{ marginBlockEnd: 0 }}>
-            <div>
-              <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
-                <HelpCircle size={14} aria-hidden="true" /> بنك الأسئلة العلمي ({stats.questions} سؤال)
-              </span>
-              <h2 className="section-title">التحديات والمسائل العلمية المتدرجة</h2>
-            </div>
-            <Link href="/question-bank" className="btn btn-primary">
-              دخول بنك 1,500 سؤال + XP
-            </Link>
+          {/* Live Progress Tracker Line */}
+          <div className="tracker-progress-track" aria-hidden="true">
+            <div className="tracker-progress-fill" style={{ inlineSize: `${progressPercent}%` }} />
           </div>
 
-          <div className="grid-3">
-            {featuredQuestions.map((q) => (
-              <QuestionCard
-                key={q.id}
-                code={q.code}
-                topic={q.topic}
-                difficulty={q.difficulty}
-                questionText={q.questionText}
-                xpValue={q.xpValue}
-                href={`/question-bank?q=${encodeURIComponent(q.code)}`}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-      <ChallengeRoomsSection />
-
-      {/* SECTION 11: INTERACTIVE SCIENCE LAB (UNIFIED EXPERIMENT CARDS) */}
-      <section className="section">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <span className="badge badge-emerald" style={{ marginBlockEnd: 8 }}>
-                <FlaskConical size={14} aria-hidden="true" /> المختبر التفاعلي • 13 محاكاة رياضية
-              </span>
-              <h2 className="section-title">جرّب القوانين الفيزيائية بالمعادلات والرسوم البيانية</h2>
-            </div>
-            <Link href="/lab" className="btn btn-primary">
-              تشغيل المختبر الكامل
-            </Link>
-          </div>
-          <div className="grid-4">
-            {FEATURED_LABS.map((lab) => (
-              <ExperimentCard
-                key={lab.en}
-                title={lab.title}
-                en={lab.en}
-                equation={lab.equation}
-                description={lab.description}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 12: SCIENTISTS & DISCOVERIES + PROFESSOR LIKARDO CV */}
-      <section className="section" style={{ background: 'var(--bg-secondary)', borderBlock: '1px solid var(--border-subtle)' }}>
-        <div className="container" style={{ display: 'grid', gap: 28 }}>
-          <div className="section-header" style={{ marginBlockEnd: 0 }}>
-            <div>
-              <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
-                <Award size={14} aria-hidden="true" /> العلماء وتاريخ العلوم (1900–2026)
-              </span>
-              <h2 className="section-title">روّاد الفيزياء والرياضيات والخط الزمني للاكتشافات</h2>
-            </div>
-            <Link href="/scientists" className="btn btn-secondary">
-              مكتبة العلماء الكاملة (12 عالماً)
-            </Link>
-          </div>
-
-          <div className="grid-4">
-            {featuredScientists.map((sci) => (
-              <ScientistCard
-                key={sci.id}
-                nameAr={sci.nameAr}
-                nameEn={sci.name}
-                field={sci.field}
-                bornYear={sci.bornYear}
-                diedYear={sci.diedYear}
-                portraitUrl={sci.portraitUrl}
-                biography={sci.biography}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {teacher && <ProfessorCVSection teacherName={teacher.user.name} photoUrl={teacher.photoUrl} />}
-
-      {/* SECTION 13: PLATFORM LIVE STATISTICS & ACADEMIC CONTACT */}
-      <section className="section">
-        <div className="container" style={{ display: 'grid', gap: 28 }}>
-          <div className="section-header" style={{ marginBlockEnd: 0 }}>
-            <div>
-              <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
-                إحصائيات المنصة الحقيقية من قاعدة البيانات
-              </span>
-              <h2 className="section-title">منظومة تعليمية شاملة ومجانية بالكامل</h2>
-            </div>
-          </div>
-
-          <div className="grid-4">
-            {[
-              { label: 'سؤال علمي غير مكرر', value: stats.questions.toLocaleString('en-US'), icon: HelpCircle, href: '/question-bank', cta: 'افتح بنك الأسئلة' },
-              { label: 'درس فيديو مجاني', value: stats.lessons, icon: Video, href: '/videos', cta: 'شاهد الدروس' },
-              { label: 'كتاب علمي (1900–2026)', value: stats.books, icon: BookOpen, href: '/library', cta: 'تصفح المكتبة' },
-              { label: 'وحدة تعليمية وطالب', value: `${stats.units} / ${stats.students}`, icon: Layers, href: '/courses', cta: 'استعرض الدورات' },
-            ].map((s) => {
-              const Icon = s.icon;
+          {/* The 3 Tracked Section Buttons */}
+          <div className="tracker-3-grid" role="tablist" aria-label="أقسام الواجهة الرئيسية">
+            {PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              const isActive = activePillar === pillar.id;
               return (
-                <Link key={s.label} href={s.href} className="glass-card glass-card-interactive" style={{ padding: 22, display: 'grid', gap: 10 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Icon size={24} className="text-gold" aria-hidden="true" />
-                    <span className="badge badge-gold mono">LIVE DB</span>
+                <button
+                  key={pillar.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`tracker-btn ${isActive ? 'tracker-btn-active' : ''}`}
+                  onClick={() => selectPillar(pillar.id, false)}
+                >
+                  <div className="tracker-btn-top">
+                    <span className="tracker-step-pill mono">{pillar.step}</span>
+                    <Icon size={18} />
+                    <span className="tracker-btn-title">{pillar.title}</span>
                   </div>
-                  <strong className="mono" style={{ fontSize: '1.8rem', color: 'var(--text-primary)' }}>
-                    {s.value}
-                  </strong>
-                  <span className="text-muted" style={{ fontSize: '0.86rem' }}>{s.label}</span>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--cyan-2050)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <span>{s.cta}</span>
-                    <ArrowIcon size={14} aria-hidden="true" />
-                  </span>
-                </Link>
+                  <span className="tracker-btn-sub">{pillar.subtitle}</span>
+                </button>
               );
             })}
           </div>
+        </div>
+      </div>
 
-          <div className="glass-card" style={{ padding: 24, display: 'grid', gap: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Users size={22} className="text-gold" aria-hidden="true" />
-              <h2 style={{ fontSize: '1.25rem', margin: 0 }}>تواصل مباشرة مع الأستاذ Likardo</h2>
+      {/* ONLY THE ACTIVE SECTION RENDERS BELOW — ZERO ENDLESS BOTTOM DUMP! */}
+      <section className="section" aria-live="polite">
+        <div className="container" style={{ display: 'grid', gap: 32 }}>
+          {/* PILLAR 01: INTRODUCTION & EXPLANATIONS (المقدمة والشروحات فقط) */}
+          {activePillar === 'intro' && (
+            <>
+              <div style={{ display: 'grid', gap: 20 }}>
+                <div className="section-header" style={{ marginBlockEnd: 0 }}>
+                  <div>
+                    <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
+                      <Compass size={14} aria-hidden="true" /> القسم 01 • مقدمة التخصصات العلمية
+                    </span>
+                    <h2 className="section-title">العوالم العلمية الأربعة في المنصة</h2>
+                    <p className="section-sub">
+                      اختر عالمك العلمي لتنتقل مباشرة إلى شروحاته وفروعه المنظّمة دون تشتيت.
+                    </p>
+                  </div>
+                  <Link href="/worlds" className="btn btn-secondary">
+                    عرض كل الفروع (42 فرعاً)
+                  </Link>
+                </div>
+
+                <div className="grid-4">
+                  <PhysicsCard
+                    title="عالم الفيزياء"
+                    subtitle="PHYSICS WORLD"
+                    countLabel="11 فرعاً"
+                    description="الميكانيكا الكلاسيكية، ميكانيكا الكم، النسبية، الكهرومغناطيسية، البصريات، والفيزياء النووية."
+                  />
+                  <MathematicsCard
+                    title="عالم الرياضيات"
+                    subtitle="MATHEMATICS WORLD"
+                    countLabel="11 فرعاً"
+                    description="الجبر، الهندسة، التفاضل والتكامل، المعادلات التفاضلية، الجبر الخطي، والتحليل الرياضي."
+                  />
+                  <MechanicsCard
+                    title="عالم الميكانيكا"
+                    subtitle="MECHANICAL WORLD"
+                    countLabel="10 فروع"
+                    description="الإستاتيكا، الديناميكا، الحركة الدورانية، التروس، المحركات، ميكانيكا الموائع، والروبوتات."
+                  />
+                  <PlanetCard
+                    title="عالم الفلك والكون"
+                    subtitle="ASTRONOMY WORLD"
+                    countLabel="10 فروع"
+                    description="المجموعة الشمسية، النجوم، المجرات، الثقوب السوداء، الميكانيكا المدارية، وعلم الكونيات."
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gap: 20 }}>
+                <div className="section-header" style={{ marginBlockEnd: 0 }}>
+                  <div>
+                    <span className="badge badge-cyan" style={{ marginBlockEnd: 8 }}>
+                      <Video size={14} aria-hidden="true" /> الشروحات والدروس المصوّرة
+                    </span>
+                    <h2 className="section-title">أحدث الشروحات المقسّمة بالزمن</h2>
+                    <p className="section-sub">
+                      شاهد الشروحات خطوة بخطوة مع المعادلات والملخصات، أو تصفح مسار الدورات الكامل.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    <Link href="/courses" className="btn btn-outline">
+                      مسار الدورات
+                    </Link>
+                    <Link href="/videos" className="btn btn-primary">
+                      كل الفيديوهات ({stats.lessons})
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="grid-4">
+                  {latestLessons.map((lesson) => (
+                    <VideoCard
+                      key={lesson.id}
+                      id={lesson.id}
+                      title={lesson.titleAr}
+                      courseTitle={lesson.course.titleAr}
+                      unitTitle={lesson.unit.titleAr}
+                      thumbnailUrl={lesson.course.thumbnailUrl}
+                      durationSec={lesson.durationSec}
+                      viewCount={lesson.viewCount}
+                      difficulty={lesson.difficulty}
+                      partsCount={lesson._count?.parts}
+                    />
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* PILLAR 02: ORGANIZED SCIENTIFIC SECTIONS (أقسام مقطّعة بدون عرض الاختبارات هنا) */}
+          {activePillar === 'sections' && (
+            <div style={{ display: 'grid', gap: 22 }}>
+              <div className="section-header" style={{ marginBlockEnd: 0 }}>
+                <div>
+                  <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
+                    <Compass size={14} aria-hidden="true" /> القسم 02 • خريطة أقسام المنصة
+                  </span>
+                  <h2 className="section-title">كل قسم علمي في صفحته المستقلة المنظّمة</h2>
+                  <p className="section-sub">
+                    تم فصل المختبر والمكتبة والمرصد والعلماء وبنك الأسئلة والاختبارات في صفحات مخصصة لكل قسم حتى تبقى الواجهة الرئيسية هادئة وسريعة وواضحة.
+                  </p>
+                </div>
+                <Link href="/explore" className="btn btn-secondary">
+                  مركز الاستكشاف الشامل
+                </Link>
+              </div>
+
+              <div className="grid-4">
+                {sectionModules.map((mod) => {
+                  const Icon = mod.icon;
+                  return (
+                    <article
+                      key={mod.href}
+                      className="glass-card glass-card-interactive sci-card"
+                      style={{ borderBlockStart: `2px solid ${mod.accent}` }}
+                    >
+                      <div className="sci-card-body">
+                        <div className="sci-card-head">
+                          <span className="sci-card-icon-wrap" style={{ color: mod.accent }} aria-hidden="true">
+                            <Icon size={22} />
+                          </span>
+                          <span className="badge badge-gold mono">{mod.badge}</span>
+                        </div>
+                        <h3 className="sci-card-title">{mod.title}</h3>
+                        <p className="text-muted sci-card-desc">{mod.description}</p>
+                        <Link href={mod.href} className="btn btn-secondary btn-sm" style={{ marginBlockStart: 'auto' }}>
+                          <span>{mod.cta}</span>
+                          <ArrowIcon size={16} aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
-            <ContactForm />
+          )}
+
+          {/* PILLAR 03: DEDICATED SETTINGS + PROFESSOR LIKARDO + CONTACT */}
+          {activePillar === 'settings' && (
+            <div style={{ display: 'grid', gap: 28 }}>
+              <div className="section-header" style={{ marginBlockEnd: 0 }}>
+                <div>
+                  <span className="badge badge-gold" style={{ marginBlockEnd: 8 }}>
+                    <Settings size={14} aria-hidden="true" /> القسم 03 • الإعدادات والتخصيص والأستاذ
+                  </span>
+                  <h2 className="section-title">قسم الإعدادات المخصّص ومعلومات الأكاديمية</h2>
+                  <p className="section-sub">
+                    اضبط المظهر واللغة وحجم الخط ومشغّل الدروس، أو تعرّف على الأستاذ Likardo وتواصل مباشرة.
+                  </p>
+                </div>
+                <Link href="/settings" className="btn btn-primary">
+                  <Settings size={17} aria-hidden="true" />
+                  <span>صفحة الإعدادات المستقلة</span>
+                </Link>
+              </div>
+
+              <SettingsPanel compact />
+
+              {teacher && (
+                <div style={{ marginInline: '-16px' }}>
+                  <ProfessorCVSection teacherName={teacher.user.name} photoUrl={teacher.photoUrl} />
+                </div>
+              )}
+
+              <div className="glass-card" style={{ padding: 24, display: 'grid', gap: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Users size={22} className="text-gold" aria-hidden="true" />
+                  <h3 style={{ fontSize: '1.2rem', margin: 0 }}>تواصل مباشرة مع الأستاذ Likardo</h3>
+                </div>
+                <ContactForm />
+              </div>
+            </div>
+          )}
+
+          {/* CLEAN SECTION-BY-SECTION STEPPER FOOTER */}
+          <div className="section-stepper-footer glass-panel">
+            {activeMeta.index > 0 ? (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => selectPillar(PILLARS[activeMeta.index - 1].id, true)}
+              >
+                <span>السابق: {PILLARS[activeMeta.index - 1].title}</span>
+              </button>
+            ) : (
+              <span className="text-muted" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
+                بداية الواجهة • القسم 1 من 3
+              </span>
+            )}
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {PILLARS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-label={`الانتقال إلى ${p.title}`}
+                  className={`stepper-dot ${activePillar === p.id ? 'stepper-dot-active' : ''}`}
+                  onClick={() => selectPillar(p.id, true)}
+                />
+              ))}
+            </div>
+
+            {activeMeta.index < PILLARS.length - 1 ? (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => selectPillar(PILLARS[activeMeta.index + 1].id, true)}
+              >
+                <span>التالي: {PILLARS[activeMeta.index + 1].title}</span>
+                <ArrowIcon size={16} aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => selectPillar('intro', true)}
+              >
+                <span>العودة إلى المقدمة والشروحات</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
